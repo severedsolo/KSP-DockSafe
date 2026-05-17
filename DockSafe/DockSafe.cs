@@ -20,7 +20,10 @@ namespace DockSafe
 
 		private void Update()
 		{
-			if (FlightGlobals.ActiveVessel.targetObject is ModuleDockingNode)
+			Vessel vessel = FlightGlobals.ActiveVessel;
+			if (appLauncherButton == null || vessel == null) return;
+
+			if (vessel.targetObject is ModuleDockingNode)
 			{
 				appLauncherButton.SetTrue();
 			}
@@ -86,7 +89,10 @@ namespace DockSafe
 		// Shutdown engines and override control
 		private void ShutdownEngines()
 		{
-			foreach (Part p in FlightGlobals.ActiveVessel.Parts)
+			Vessel vessel = FlightGlobals.ActiveVessel;
+			if (vessel == null) return;
+
+			foreach (Part p in vessel.Parts)
 			{
 				foreach (PartModule pm in p.Modules)
 				{
@@ -103,7 +109,10 @@ namespace DockSafe
 		// Restore engines control without reactivating them
 		private void ActivateEngines()
 		{
-			foreach (Part p in FlightGlobals.ActiveVessel.Parts)
+			Vessel vessel = FlightGlobals.ActiveVessel;
+			if (vessel == null) return;
+
+			foreach (Part p in vessel.Parts)
 			{
 				foreach (PartModule pm in p.Modules)
 				{
@@ -122,9 +131,12 @@ namespace DockSafe
 		}
 
 		// Check if there are disabled engines
-		private bool CheckActive()
+		private bool CheckActive(Vessel vessel = null)
 		{
-			foreach (Part p in FlightGlobals.ActiveVessel.Parts)
+			vessel = vessel ?? FlightGlobals.ActiveVessel;
+			if (vessel == null) return false;
+
+			foreach (Part p in vessel.Parts)
 			{
 				foreach (PartModule pm in p.Modules)
 				{
@@ -143,7 +155,9 @@ namespace DockSafe
 		// If vessel has disabled engines, then DS was active previously, re-activate override
 		private void OnVesselChange(Vessel v)
 		{
-			if (CheckActive())
+			if (appLauncherButton == null) return;
+
+			if (CheckActive(v))
 			{
 				appLauncherButton.SetTrue();
 			}
